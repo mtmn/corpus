@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.0] - 2026-10-31
+
+[compare](https://github.com/mtmn/corpus/compare/v3.4.1..v3.5.0)
+
+### Features
+
+- Update deps and add elm registry.dat hack ([`5808682`](https://github.com/mtmn/corpus/commit/58086828d037f9747ef638b4b82028401c8b08db))
+
 ## [3.4.1] - 2026-10-23
 
 [compare](https://github.com/mtmn/corpus/compare/v3.4.0..v3.4.1)
@@ -15,6 +23,7 @@
 ### Housekeeping
 
 - Add fly.io example ([`83308f8`](https://github.com/mtmn/corpus/commit/83308f8cfcb9be11a93077ba73eda5f382f2d2b0))
+- Release v3.4.1 ([`fa0d1f5`](https://github.com/mtmn/corpus/commit/fa0d1f5aaa195ff8a94f018a3b7059481990c0cd))
 
 ## [3.4.0] - 2026-09-26
 
