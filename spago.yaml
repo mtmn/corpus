@@ -53,5 +53,5 @@ package:
       - node-process
 workspace:
   packageSet:
-    registry: 81.1.0
+    registry: 81.11.0
   extraPackages: {}

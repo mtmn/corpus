@@ -1,38 +1,58 @@
 {
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    elm2nix.url = "github:mtmn/elm2nix";
-  };
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs = {
     self,
     nixpkgs,
-    elm2nix,
   }: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
 
-    elm2nixLib = pkgs.callPackage (elm2nix + "/nix") {
-      elmVersion = "0.19.2";
-    };
+    elmLock = builtins.fromJSON (builtins.readFile ./elm.lock);
 
-    inherit
-      (elm2nixLib)
-      generateRegistryDat
-      prepareElmHomeScript
-      ;
+    registryDat = pkgs.runCommand "registry.dat" {} ''
+      ${pkgs.python3}/bin/python3 ${./hack/registry-dat.py} ${./elm.lock} $out
+    '';
+
+    elmPackageSources = map (dep: let
+      name = "elm-${dep.author}-${dep.package}-${dep.version}";
+    in
+      pkgs.fetchzip {
+        inherit name;
+        url = "https://github.com/${dep.author}/${dep.package}/archive/${dep.version}.tar.gz";
+        sha256 = dep.sha256;
+      })
+    elmLock;
+
+    elmCompilerVersion = "0.19.3";
+    elmHome = pkgs.runCommand "elm-home" {} ''
+      packages=$out/${elmCompilerVersion}/packages
+      mkdir -p $packages
+      cp ${registryDat} $packages/registry.dat
+      ${pkgs.lib.concatMapStrings (dep: ''
+          mkdir -p $packages/${dep.author}/${dep.package}
+          cp -r ${dep.src} $packages/${dep.author}/${dep.package}/${dep.version}
+          chmod -R u+w $packages/${dep.author}/${dep.package}/${dep.version}
+        '')
+        (pkgs.lib.zipListsWith (dep: src: {
+            inherit src;
+            inherit (dep) author package version;
+          })
+          elmLock
+          elmPackageSources)}
+    '';
 
     duckdbPrebuilt = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/@duckdb/node-bindings-linux-x64/-/node-bindings-linux-x64-1.5.4-r.1.tgz";
-      sha256 = "056c0ea133e54e1c74b21a09f1cf3fe1f6c497644e2c7dd6ecac4ae612fa0b5c";
+      url = "https://registry.npmjs.org/@duckdb/node-bindings-linux-x64/-/node-bindings-linux-x64-2.0.0-r.1.tgz";
+      sha256 = "2f9b6e86ad150db10be37ba9488840ef80d13e5bc19cc9c38a67f0969ef3e556";
     };
 
     elm = pkgs.stdenvNoCC.mkDerivation {
       pname = "elm";
-      version = "0.19.2";
+      version = "0.19.3";
       src = pkgs.fetchurl {
-        url = "https://github.com/elm/compiler/releases/download/0.19.2/elm-0.19.2-linux-x64.gz";
-        hash = "sha256-ZjINJ3AWVPoRvQ6NhL35gpaU1XcMjc7i3t5hYPrVhzc=";
+        url = "https://github.com/elm/compiler/releases/download/0.19.3/elm-0.19.3-linux-x64.gz";
+        hash = "sha256-0RcCsxV37YtyC52BxSyKGaUrcrH8+t7w/K2S8heYxYo=";
       };
       dontUnpack = true;
       nativeBuildInputs = [pkgs.gzip];
@@ -40,25 +60,32 @@
       installPhase = "install -Dm755 elm $out/bin/elm";
     };
 
+    purescript = pkgs.stdenvNoCC.mkDerivation {
+      pname = "purescript";
+      version = "0.15.16";
+      src = pkgs.fetchurl {
+        url = "https://github.com/purescript/purescript/releases/download/v0.15.16/linux64.tar.gz";
+        hash = "sha256-RNqe+4pOFFGej9U1Csw3ekuYHkI1GnjFPp+EBFvzjiI=";
+      };
+      sourceRoot = "purescript";
+      dontBuild = true;
+      installPhase = ''
+        install -Dm755 purs $out/bin/purs
+      '';
+    };
+
     spagoRegistry = pkgs.fetchFromGitHub {
       owner = "purescript";
       repo = "registry";
-      rev = "07e5d19c16aacc016dc9419cd791bab4b30b6b2e";
-      hash = "sha256-qAjmHhjUqDSWh+wrbXdP45OBGlfP9ZXXLT8P9HQlQEo=";
+      rev = "55e28952993d30a7317d97b4e7075087f9bc653f";
+      hash = "sha256-Lsq5IBK373iWcjUwJnV4jwW1JPMImPyCzWcewLM++XA=";
     };
 
     spagoRegistryIndex = pkgs.fetchFromGitHub {
       owner = "purescript";
       repo = "registry-index";
-      rev = "1314ac1ed481d2b408dac72be00ca6c3ddd8571c";
-      hash = "sha256-66bIEsWROF7VEtKUtYjWxlPK3umCgqFAmocgzGkW8HA=";
-    };
-
-    registryDat = generateRegistryDat {elmLock = ./elm.lock;};
-
-    elmHomeScript = prepareElmHomeScript {
-      elmLock = ./elm.lock;
-      inherit registryDat;
+      rev = "26ffcda290b7711cb16789d4541077e1bd017fe3";
+      hash = "sha256-12gJ/PW+nkZFqIXZf0JKeSA0sqy/lX5gL0rsLRjpdpM=";
     };
 
     pnpmDeps = pkgs.fetchPnpmDeps {
@@ -75,7 +102,7 @@
         name = "corpus-pnpm-source";
       };
       pname = "corpus";
-      hash = "sha256-3dF7TJo2Bm52QUekTN6VObfZF1t3o70sH3nkIt5Kbmw=";
+      hash = "sha256-megZ2kbZ4gHA6ILyhfLaMQPzGoLJ8IGbLEEY0CVkUjQ=";
       fetcherVersion = 4;
     };
 
@@ -83,7 +110,7 @@
       name = "corpus-spago-deps";
       outputHashAlgo = "sha256";
       outputHashMode = "recursive";
-      outputHash = "sha256-Roj/G7HhLjA6PKNBt7YA9LIxP0jLc6BdnIpKDgSJvPo=";
+      outputHash = "sha256-GeOBACMjWSJcy8xuma6NH4I9jFHxtyxH01DbdcTNf0k=";
 
       src = pkgs.lib.cleanSourceWith {
         src = self;
@@ -166,7 +193,7 @@
         mkdir -p node_modules/@duckdb/node-bindings-linux-x64
         tar -xf ${duckdbPrebuilt} -C node_modules/@duckdb/node-bindings-linux-x64 --strip-components=1
 
-        ln -sf ${pkgs.purescript}/bin/purs node_modules/.bin/purs
+        ln -sf ${purescript}/bin/purs node_modules/.bin/purs
 
         mkdir -p .spago
         cp -r ${spagoDeps}/packages .spago/p
@@ -177,7 +204,10 @@
         cp -r ${spagoRegistryIndex} $HOME/.cache/spago-nodejs/registry-index
         chmod -R u+w $HOME/.cache/spago-nodejs
 
-        eval ${elmHomeScript}
+        export ELM_HOME=$PWD/.elm
+        cp -r ${elmHome} "$ELM_HOME"
+        chmod -R u+w "$ELM_HOME"
+
         pnpm run release
       '';
 
@@ -205,9 +235,9 @@
     devShells.${system}.default = pkgs.mkShell {
       name = "corpus";
       packages = [
-        elm2nix.packages.${system}.default
         pkgs.nodejs
         elm
+        purescript
         pkgs.elmPackages.elm-format
         pkgs.elmPackages.elm-json
         pkgs.pnpm
@@ -216,6 +246,12 @@
         pkgs.flyctl
         pkgs.skopeo
       ];
+
+      shellHook = ''
+        export ELM_HOME="$PWD/.elm"
+        cp -r ${elmHome} "$ELM_HOME"
+        chmod -R u+w "$ELM_HOME"
+      '';
     };
 
     packages.${system} = {
