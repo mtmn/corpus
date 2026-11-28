@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.5.1] - 2026-11-28
+
+[compare](https://github.com/mtmn/corpus/compare/v3.5.0..v3.5.1)
+
+### Documentation
+
+- Mention last.fm api keys change ([`7d02acd`](https://github.com/mtmn/corpus/commit/7d02acdf276df1fda459c5efea5ccf14d21bfc50))
+
+### Housekeeping
+
+- Update deps ([`1f9d54d`](https://github.com/mtmn/corpus/commit/1f9d54d2422bff2ae8707ab157d96cb999d2cb84))
+
 ## [3.5.0] - 2026-10-31
 
 [compare](https://github.com/mtmn/corpus/compare/v3.4.1..v3.5.0)
@@ -7,6 +19,10 @@
 ### Features
 
 - Update deps and add elm registry.dat hack ([`5808682`](https://github.com/mtmn/corpus/commit/58086828d037f9747ef638b4b82028401c8b08db))
+
+### Housekeeping
+
+- Release v3.5.0 ([`a8fa189`](https://github.com/mtmn/corpus/commit/a8fa18993d9b83d215f1cd60ef107751a2d3d072))
 
 ## [3.4.1] - 2026-10-23
 
