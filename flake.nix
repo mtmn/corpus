@@ -8,6 +8,10 @@
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
 
+    # Latest Node.js LTS. This lexical binding shadows pkgs.nodejs, which
+    # tracks an older LTS.
+    nodejs = pkgs.nodejs_26;
+
     elmLock = builtins.fromJSON (builtins.readFile ./elm.lock);
 
     registryDat = pkgs.runCommand "registry.dat" {} ''
@@ -43,8 +47,8 @@
     '';
 
     duckdbPrebuilt = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/@duckdb/node-bindings-linux-x64/-/node-bindings-linux-x64-2.0.0-r.1.tgz";
-      sha256 = "2f9b6e86ad150db10be37ba9488840ef80d13e5bc19cc9c38a67f0969ef3e556";
+      url = "https://registry.npmjs.org/@duckdb/node-bindings-linux-x64/-/node-bindings-linux-x64-2.0.1-r.1.tgz";
+      sha256 = "sha256-4GBHnuXtnZ+n3jPumYXqgYM9mtoZlM+0WY6khSEZpr8=";
     };
 
     elm = pkgs.stdenvNoCC.mkDerivation {
@@ -62,10 +66,10 @@
 
     purescript = pkgs.stdenvNoCC.mkDerivation {
       pname = "purescript";
-      version = "0.15.16";
+      version = "0.15.17";
       src = pkgs.fetchurl {
-        url = "https://github.com/purescript/purescript/releases/download/v0.15.16/linux64.tar.gz";
-        hash = "sha256-RNqe+4pOFFGej9U1Csw3ekuYHkI1GnjFPp+EBFvzjiI=";
+        url = "https://github.com/purescript/purescript/releases/download/v0.15.17/linux64.tar.gz";
+        hash = "sha256-9OWfkV7+6qHs7abHRkcvbHkMFk2+DqVKmLCNozD1zeI=";
       };
       sourceRoot = "purescript";
       dontBuild = true;
@@ -77,15 +81,15 @@
     spagoRegistry = pkgs.fetchFromGitHub {
       owner = "purescript";
       repo = "registry";
-      rev = "55e28952993d30a7317d97b4e7075087f9bc653f";
-      hash = "sha256-Lsq5IBK373iWcjUwJnV4jwW1JPMImPyCzWcewLM++XA=";
+      rev = "aff167a23b7688665f340170223cc9de4d83277e";
+      hash = "sha256-KOZ15h9hH5vrdjeY1Vxjddf3dF1HemqUOXCTd9TxH30=";
     };
 
     spagoRegistryIndex = pkgs.fetchFromGitHub {
       owner = "purescript";
       repo = "registry-index";
-      rev = "26ffcda290b7711cb16789d4541077e1bd017fe3";
-      hash = "sha256-12gJ/PW+nkZFqIXZf0JKeSA0sqy/lX5gL0rsLRjpdpM=";
+      rev = "9484309748eed4ca658fc6596ad6cdd9df32d32b";
+      hash = "sha256-ylcg3H6lWrW968aea0okhhhHl5LvxY7diqiGXCboAus=";
     };
 
     pnpmDeps = pkgs.fetchPnpmDeps {
@@ -102,7 +106,7 @@
         name = "corpus-pnpm-source";
       };
       pname = "corpus";
-      hash = "sha256-megZ2kbZ4gHA6ILyhfLaMQPzGoLJ8IGbLEEY0CVkUjQ=";
+      hash = "sha256-lf6C5Zj6spzkp2AtdfpE9lON6K9ZhZNtow0epB8Ct1c=";
       fetcherVersion = 4;
     };
 
@@ -110,7 +114,7 @@
       name = "corpus-spago-deps";
       outputHashAlgo = "sha256";
       outputHashMode = "recursive";
-      outputHash = "sha256-GeOBACMjWSJcy8xuma6NH4I9jFHxtyxH01DbdcTNf0k=";
+      outputHash = "sha256-r3LVrklRpOrjBTfSYM8THH/kpXo62sUt0MEhx10iC7g=";
 
       src = pkgs.lib.cleanSourceWith {
         src = self;
@@ -215,7 +219,7 @@
         mkdir -p $out/lib/corpus
         cp -r server.js client.js users.json package.json node_modules assets $out/lib/corpus/
         mkdir -p $out/bin
-        makeWrapper ${pkgs.nodejs}/bin/node $out/bin/corpus-server \
+        makeWrapper ${nodejs}/bin/node $out/bin/corpus-server \
           --add-flags "--no-deprecation" \
           --add-flags "$out/lib/corpus/server.js" \
           --chdir "$out/lib/corpus"
@@ -235,7 +239,7 @@
     devShells.${system}.default = pkgs.mkShell {
       name = "corpus";
       packages = [
-        pkgs.nodejs
+        nodejs
         elm
         purescript
         pkgs.elmPackages.elm-format

@@ -62,8 +62,8 @@
     {
         "author": "elm",
         "package": "virtual-dom",
-        "version": "1.0.5",
-        "sha256": "16v6h8msm1yin45vwdj8g0wnqs4gjjyknhz2iamrzzbssxvryyqv"
+        "version": "1.0.6",
+        "sha256": "07lp2bscw267g5f2any7r7xl2ndw7z7pkklmvg1mb0vpiaj0izx4"
     },
     {
         "author": "elm-explorations",
