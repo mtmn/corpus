@@ -1,5 +1,7 @@
 # corpus
-
+> [!IMPORTANT]
+> From 2026-12-01 Last.fm requires Pro in order to use API keys.
+---
 Corpus is a self-hosted listening history dashboard for ListenBrainz and Last.fm. It stores scrobbles in DuckDB, adds release metadata, caches cover art and serves an Elm web interface.
 
 ## Documentation
